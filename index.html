@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f6eadd">
+  <meta name="description" content="An interactive architectural tour of Aster Court, three residences, two basements and a planted terrace.">
+  <title>Aster Court — Residence</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2318323a'/%3E%3Cpath d='M10 48L31 13L53 48M20 38h24M27 48V28' fill='none' stroke='%23fffcf2' stroke-width='3'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./src/style.css">
+  <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body data-view="exterior" data-cycle="day">
+  <div id="app">
+    <header class="tour-header">
+      <a class="mark" href="#viewer" aria-label="Aster Court viewer">ASTER COURT</a>
+      <small class="place">RESIDENCE</small>
+      <div class="header-gap"></div>
+      <button id="sound" type="button" class="pill" aria-pressed="false">Sound off</button>
+      <button id="film" type="button" class="pill">▷ Film</button>
+      <button id="skipMotion" type="button" class="pill" hidden>Skip motion →</button>
+      <button id="motionBadge" type="button" class="pill" aria-label="Motion is off. Open camera motion settings" hidden>Motion off</button>
+      <button id="openGuide" type="button" class="pill guide-trigger" aria-label="Open viewer guide" title="Viewer guide">?</button>
+    </header>
+    <main id="viewer" tabindex="-1">
+      <section class="scene" data-mode="exterior" aria-label="Interactive architectural model">
+        <div class="stage" id="stage" tabindex="0" aria-label="3D model. Drag to orbit or look around."></div>
+        <div class="fade-cover" id="fadeCover" aria-hidden="true"></div>
+        <div class="floor-hover" id="floorHover" hidden></div>
+        <div class="load" id="load" role="status">Opening the residence…</div>
+      </section>
+
+      <div class="legacy-tabs" id="viewSwitcher" aria-label="Architectural views">
+        <div class="views" id="views"></div>
+      </div>
+      <div class="legacy-tabs study-tabs" id="studyTabs" aria-label="Drawing views">
+        <button data-study-mode="plan" type="button" class="pill">Floor plan</button>
+        <button data-study-mode="cut" type="button" class="pill">3D cutaway</button>
+        <button data-study-mode="top" type="button" class="pill">Top view</button>
+        <button id="studyClose" type="button" class="pill">× Close</button>
+      </div>
+
+      <section class="tour-light" aria-label="Time of day">
+        <div id="lightPresets"></div>
+        <output id="lightValue" class="visually-hidden">Daylight</output>
+        <button id="cycle" class="cycle" aria-pressed="false" type="button">
+          <span id="cycleIcon" aria-hidden="true">▷</span><span id="cycleCopy">Play day–night cycle</span>
+        </button>
+      </section>
+
+      <section class="tour-card" aria-labelledby="sceneTitle">
+        <small class="caption" id="captionLabel">Residential tour</small>
+        <span class="visually-hidden" id="sceneBadge">Exterior</span>
+        <span class="visually-hidden" id="viewCount">01 / 06</span>
+        <h1 id="sceneTitle">Residence 01</h1>
+        <p id="info">Private apartments and a planted terrace.</p>
+        <button class="pill" id="enter" type="button">Visit residence　↗</button>
+      </section>
+
+      <aside class="floor-stepper" id="levelCard" aria-label="Select a floor">
+        <button class="pill floor-step" id="floorUp" type="button" aria-label="Next floor">＋</button>
+        <select id="floorSelect" aria-label="Select floor">
+          <option value="-2">Basement 2</option><option value="-1">Basement 1</option><option value="0">Ground floor</option>
+          <option value="1" selected>Residence 01</option><option value="2">Residence 02</option><option value="3">Residence 03</option><option value="4">Roof garden</option>
+        </select>
+        <button class="pill floor-step" id="floorDown" type="button" aria-label="Previous floor">−</button>
+        <span id="levelContext" class="visually-hidden">Residence 01</span>
+        <div class="visually-hidden" hidden id="levels" aria-label="Choose a floor"></div>
+      </aside>
+
+      <noscript><p class="no-js">This architectural model needs JavaScript for its interactive controls.</p></noscript>
+      <div class="plan-overlay" id="planOverlay" hidden>
+        <div id="planCanvas" class="plan-canvas" tabindex="0" aria-label="Interactive floor drawing. Drag empty space to pan."></div>
+      </div>
+      <aside class="study-legend" id="studyLegend" aria-label="Drawing details">
+        <small>ASTER COURT　 /　 MODEL STUDY</small>
+        <h2 id="planHeading">Apartment plan</h2>
+        <p id="planNote">Select a room to explore its interior.</p>
+        <div id="studyRooms" class="study-rooms"></div>
+      </aside>
+      <div class="plan-tools legacy-tabs" aria-label="Floor plan zoom">
+        <button id="planOut" type="button" aria-label="Zoom out of floor plan">−</button>
+        <button id="planFit" type="button" aria-label="Fit entire floor plan">Fit</button>
+        <button id="planIn" type="button" aria-label="Zoom in on floor plan">+</button>
+      </div>
+
+      <footer class="tour-footer">
+        <span class="model-note">Illustrative scheme · Not for construction</span>
+        <nav id="exteriorNav" aria-label="Tour destinations">
+          <button data-exterior-destination="lobby" type="button">Lobby</button>
+          <button data-exterior-destination="residences" type="button">Residences</button>
+          <button data-exterior-destination="roof" type="button">Sky garden</button>
+        </nav>
+        <nav id="roomCard" aria-label="Choose an interior destination" hidden><div class="rooms" id="rooms"></div></nav>
+        <span class="gesture" id="gesture">Drag to orbit　/　Scroll to zoom</span>
+        <button class="pill reset-control" id="resetView" type="button" aria-label="Reset this view" title="Reset this view">↺</button>
+      </footer>
+    </main>
+
+    <dialog id="guide">
+      <div class="dialog-head"><div><small>ASTER COURT</small><h2>Viewer guide</h2></div><button class="pill" id="closeGuide" type="button" aria-label="Close guide">×</button></div>
+      <p>Orbit the residence and choose a floor. Use <b>Visit residence</b> to enter, then use the room bar to move between spaces.</p>
+      <p><b>Floor plan</b>, <b>3D cutaway</b>, and <b>Top view</b> open the model study. Select named rooms in the floor plan, and adjust the sheet with drag, pinch, or the zoom controls.</p>
+      <p><b>Film</b> replays the arrival. Choose daylight or night above the model. <kbd>R</kbd> resets the view and <kbd>Esc</kbd> returns to the exterior.</p>
+      <p><label for="motionChoice"><b>Camera motion</b></label><br>
+        <select id="motionChoice" aria-describedby="motionHelp">
+          <option value="system">Use device setting</option>
+          <option value="full">Play cinematic transitions</option>
+          <option value="reduced">Skip cinematic transitions</option>
+        </select>
+        <span id="motionHelp" role="status">With motion off, destinations open without a fly-in or walk.</span>
+      </p>
+      <p class="note">Furniture, materials, and the surrounding neighborhood are conceptual.</p>
+    </dialog>
+  </div>
+  <script type="module" src="./src/main.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,161 @@
+/* Adapted from the owner's 99 Miles interface. Model controls remain Aster Court. */
+:root{color-scheme:light;--paper:#f6eadd;--ink:#162d35;--pill:#fffcf2e8;--pill-ink:#18323a;--card:#fffaf0de;--ser:Georgia,'Times New Roman',serif;--sans:Arial,Helvetica,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px var(--sans);width:100%;height:100dvh;overflow:hidden}
+[hidden]{display:none!important}
+button,select{touch-action:manipulation}
+button:focus-visible,select:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid #a06025;outline-offset:3px}
+button:disabled,select:disabled{opacity:.58;cursor:default}
+.visually-hidden{position:absolute!important;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+small{font:600 10px var(--sans);letter-spacing:3px}
+#app,#viewer,.scene,.stage{position:fixed;inset:0}
+#viewer:focus{outline:none}
+.scene{background:#c3d4d7;overflow:hidden}
+.stage{cursor:grab;touch-action:none}
+.stage:active{cursor:grabbing}
+.stage canvas{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none}
+.fade-cover,.load{position:absolute;inset:0}
+.fade-cover{z-index:3;background:#23333a;pointer-events:none;opacity:0}
+.load{z-index:4;display:grid;place-items:center;background:var(--paper);font:24px var(--ser)}
+.floor-hover{position:fixed;z-index:4;pointer-events:none;padding:7px 10px;border-radius:4px;background:#fff9eedf;color:var(--ink);font:600 12px var(--sans);white-space:nowrap;box-shadow:0 2px 10px #172a311c}
+.tour-header,.tour-footer,.tour-card,.floor-stepper,.tour-light,.legacy-tabs{position:fixed;transition:opacity .3s}
+.tour-header,.tour-footer{left:4vw;right:4vw;display:flex;align-items:center;gap:14px}
+.tour-header{top:4vh;z-index:9;pointer-events:none}
+.mark,.tour-header button{pointer-events:auto}
+.mark{font:30px var(--ser);color:inherit;text-decoration:none;letter-spacing:-1px;white-space:nowrap}
+.header-gap{flex:1}
+.inside .tour-header,.playing .tour-header,[data-cycle=sunset] .tour-header,[data-cycle=night] .tour-header{color:#fff;text-shadow:0 1px 6px #0009}
+.pill,select,.legacy-tabs,.tour-footer nav,.tour-light button{border:0;color:inherit;background:var(--pill);backdrop-filter:blur(15px);border-radius:30px;padding:14px 20px;cursor:pointer;font:500 13px var(--sans)}
+.tour-header button{color:var(--pill-ink)}
+.pill:hover,button.active,button[aria-pressed=true],#enter{background:var(--pill-ink);color:#fff}
+#enter:hover{background:#345963}
+.guide-trigger{min-width:43px;padding-left:0;padding-right:0}
+.tour-card{z-index:5;left:5vw;top:34%;padding:28px 32px;border-radius:4px;background:var(--card);backdrop-filter:blur(18px);max-width:min(470px,46vw)}
+.tour-card .caption,.study-legend>small{text-transform:uppercase}
+h1{font:normal clamp(42px,4.7vw,84px)/1 var(--ser);letter-spacing:-.05em;margin:14px 0}
+.tour-card p{white-space:pre-line;line-height:1.7;margin:16px 0 23px}
+.inside .tour-card{top:auto;bottom:14%;padding:18px}
+.inside .tour-card h1{font-size:38px}
+.inside .tour-card p{display:none}
+.floor-stepper{z-index:6;right:4vw;top:50%;transform:translateY(-50%);display:grid;justify-items:center;gap:7px}
+.floor-stepper button{font-size:19px;width:46px;padding:11px}
+select{padding:13px 10px;color:var(--pill-ink);min-width:122px;text-align:center}
+.tour-footer{z-index:6;bottom:4vh;justify-content:space-between;pointer-events:none;min-height:45px}
+.tour-footer>span{font-size:11px;background:#fffcf2de;padding:10px;border-radius:4px;color:var(--pill-ink);white-space:nowrap}
+.tour-footer nav{padding:5px;position:absolute;left:50%;transform:translateX(-50%);display:flex;white-space:nowrap;pointer-events:auto}
+.tour-footer nav button,#views button,.study-tabs button,.plan-tools button{border:0;color:inherit;background:transparent;border-radius:30px;padding:13px 16px;font:500 13px var(--sans);white-space:nowrap;cursor:pointer}
+.tour-footer nav button:hover,.tour-footer nav button[aria-pressed=true],#views button:hover,#views button[aria-pressed=true],.study-tabs button:hover,.study-tabs button[aria-pressed=true],.plan-tools button:hover{background:var(--pill-ink);color:#fff}
+.tour-footer .rooms{display:flex}
+.tour-footer .rooms button strong{font-weight:500}
+.tour-footer .rooms button em{display:none}
+.tour-footer nav:empty,.inside #exteriorNav,.inside #gesture,body:not(.inside) #roomCard{display:none}
+.reset-control{pointer-events:auto;display:none}
+.tour-light{z-index:7;right:4vw;top:calc(4vh + 54px);display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+#lightPresets{display:flex;gap:3px;padding:4px;background:var(--pill);backdrop-filter:blur(15px);border-radius:30px}
+.tour-light button{background:none;padding:8px 13px;font-size:12px}
+.tour-light button[aria-pressed=true],.tour-light button:hover{background:var(--pill-ink);color:#fff}
+.tour-light button.cycle{display:flex;gap:5px;align-items:center;background:var(--pill);padding:5px 10px;font-size:10px;color:var(--pill-ink)}
+.tour-light button.cycle[aria-pressed=true],.tour-light button.cycle:hover{background:var(--pill-ink);color:#fff}
+.legacy-tabs{z-index:8;left:50%;top:3.4vh;transform:translateX(-50%);display:flex;white-space:nowrap;gap:4px;padding:5px;background:#fffef9ed;border:1px solid #293e3818;border-radius:40px}
+.legacy-tabs button{padding:12px 16px}
+#views{display:flex;gap:4px}
+#views svg{display:none}
+#views [data-mode=exterior],#views [data-mode=balcony],#views [data-mode=roof]{display:none}
+body:not(.study) :is(.study-tabs,.study-legend,.plan-tools){display:none}
+.study :is(.tour-header,.tour-card,.tour-footer,.tour-light,#viewSwitcher){display:none}
+.study .stage{pointer-events:none}
+.study:not([data-view=plan]) .stage{pointer-events:auto}
+body.study,body[data-view=plan] .scene{background:#fff}
+body[data-view=plan] .stage{visibility:hidden}
+.plan-overlay{position:fixed;z-index:4;inset:11vh 14vw 10vh 19vw;pointer-events:auto}
+.plan-canvas{position:absolute;inset:0;display:grid;place-items:stretch;overflow:hidden;touch-action:none;cursor:grab}
+.plan-canvas[data-panning=true]{cursor:grabbing}
+.plan-canvas svg{width:100%;height:100%;overflow:visible;transform-origin:50% 50%}
+.plan-canvas [data-room]{cursor:pointer}
+.study-legend{position:fixed;z-index:5;left:4vw;top:31%;width:min(16vw,235px);color:#233932;pointer-events:none}
+.study-legend h2{font:normal clamp(24px,2.7vw,44px) var(--ser);margin:16px 0 8px}
+.study-legend small{font-size:10px;letter-spacing:1.5px}
+.study-legend p{font-size:13px;color:#64716b;line-height:1.55}
+.study-rooms{pointer-events:auto;margin-top:5px;max-height:31vh;overflow:auto}
+.study-rooms button{display:block;text-align:left;border:0;border-top:1px solid #c6cdc6;background:transparent;padding:12px 0;width:90%;font:500 13px var(--sans);color:#233932;cursor:pointer}
+.study-rooms button:hover{color:#996638}
+.plan-tools{top:auto;bottom:2vh}
+body:not([data-view=plan]) .plan-tools{display:none}
+:is(.moving,.playing) :is(.tour-card,.floor-stepper,.tour-footer,.tour-light,#viewSwitcher,.study-tabs,.study-legend,.plan-tools,.floor-hover){opacity:0;visibility:hidden;pointer-events:none}
+.playing #film{font-size:0}
+.playing #film::after{content:'Skip film →';font-size:13px}
+.no-js{position:fixed;z-index:99;top:15%;left:5%;padding:20px;background:var(--pill)}
+dialog{position:fixed;width:min(494px,92vw);max-height:calc(100dvh - 28px);padding:25px;border:1px solid #cac7bb;border-radius:4px;background:#fffaf1;color:var(--ink);box-shadow:0 25px 95px #112b3659;z-index:20}
+dialog::backdrop{background:#162d3585}
+.dialog-head{display:flex;justify-content:space-between;align-items:center}
+.dialog-head h2{font:normal 32px var(--ser);margin:4px 0}
+.dialog-head button{background:#ece8db;font-size:19px;padding:8px 14px}
+dialog p{line-height:1.55}
+dialog .note{color:#516061;font-size:12px}
+kbd{font-size:.8em;border:1px solid #c5c8bc;padding:1px 4px;border-radius:3px}
+@media(max-width:1050px){
+  .tour-footer #gesture{display:none}.tour-footer{bottom:49px;min-height:0}
+  .model-note{position:absolute;top:29px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:10px;padding:5px!important}
+  .tour-card{left:2%;padding:18px}
+}
+@media(max-width:940px){
+  body:not(.study) #viewSwitcher{top:70px}
+  .tour-light{top:115px;left:50%;right:auto;transform:translateX(-50%);align-items:center;gap:4px}
+  #lightPresets{padding:3px}
+  .tour-light button{padding:7px 10px;font-size:11px}
+  .tour-light button.cycle{font-size:9px}
+  .tour-footer{bottom:53px}
+  .legacy-tabs button,#views button,.study-tabs button,.plan-tools button{padding:10px 11px;font-size:12px}
+  .study .study-tabs{top:8px}
+  .plan-overlay{inset:141px 3vw 112px}
+  .study-legend{top:67px;left:4%;width:54%}
+  .study-legend small{font-size:9px}
+  .study-legend h2{font-size:21px;margin:3px 0}
+  .study-legend p{font-size:10px;margin:0}
+  .study-rooms{position:fixed;bottom:61px;left:50%;width:max-content;max-width:94vw;transform:translateX(-50%);display:flex;margin:0}
+  .study-rooms button{flex:none;font-size:11px;width:auto;white-space:nowrap;padding:10px 5px}
+  .study .floor-stepper{top:91px;right:3%;display:flex;align-items:center;gap:1px}
+  .study .floor-stepper button{width:32px;padding:7px}
+}
+@media(max-width:760px){
+  .tour-header{gap:6px;top:14px}
+  .tour-header small{display:none}
+  .mark{font-size:23px}
+  .tour-header button,.tour-footer nav button{padding:11px 12px;font-size:12px}
+  .tour-header .guide-trigger{min-width:32px;padding-left:0;padding-right:0}
+  .tour-card,.inside .tour-card{bottom:91px;left:3%;right:3%;top:auto;padding:14px;max-width:none}
+  .tour-card .caption{font-size:8px}
+  .tour-card h1,.inside .tour-card h1{font-size:31px;margin:6px 0;margin-right:128px}
+  .tour-card p{font-size:11px;margin:0;max-width:59%;line-height:1.38}
+  #enter{position:absolute;right:10px;top:50%;transform:translateY(-50%);padding:12px 10px;font-size:12px;white-space:nowrap}
+  .floor-stepper{right:2%;top:36%;gap:4px}
+  .floor-stepper button{width:38px;padding:8px}
+  select{width:95px;min-width:0;font-size:11px;padding:10px 4px}
+  .tour-footer nav{max-width:96vw;overflow:auto}
+  .tour-footer nav button{padding:11px 10px}
+  .inside .tour-footer nav button{padding:10px 8px;font-size:11px}
+}
+@media(max-width:390px){
+  .tour-header{left:3vw;right:3vw}
+  .mark{font-size:20px}
+  .tour-header button{padding:9px 8px;font-size:11px}
+  .tour-card h1,.inside .tour-card h1{font-size:26px;margin-right:112px}
+  #enter{font-size:11px;padding:11px 9px}
+  .study .floor-stepper button{width:28px}
+  .study .floor-stepper select{width:82px}
+}
+@media(max-height:570px) and (orientation:landscape){
+  .tour-header{top:8px}
+  .tour-card,.inside .tour-card{bottom:78px;top:auto;padding:10px;left:3%;right:auto;max-width:43vw}
+  .tour-card h1,.inside .tour-card h1{font-size:26px;margin-right:0}
+  .tour-card p{margin:4px 0 7px}
+  #enter{position:static;transform:none;padding:9px 12px}
+  .tour-light{top:54px;right:4vw;left:auto;transform:none;align-items:flex-end}
+  body:not(.study) #viewSwitcher{top:8px}
+  .plan-overlay{inset:53px 19% 56px}
+  .study-legend{width:17%;top:22%}
+  .study-rooms{display:none}
+  .study .floor-stepper{display:grid;top:50%}
+  .plan-tools{bottom:2px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}

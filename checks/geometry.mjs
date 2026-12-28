@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict';
+import * as T from '../vendor/three.module.min.js';
+import {buildStructure} from '../src/structure.js';
+import {buildFacade} from '../src/facade.js';
+import {buildInterior,interiorViews} from '../src/interior.js';
+import {buildNeighborhood} from '../src/neighborhood.js';
+const check=(name,group,levels)=>{
+  assert.ok(group.isGroup,name);
+  group.updateMatrixWorld(true);
+  let n=0;
+  group.traverse(o=>{if(o.isMesh){n++;assert.ok(o.matrixWorld.elements.every(Number.isFinite),o.name||name)}});
+  assert.ok(n>0,name);
+  const box=new T.Box3().setFromObject(group);
+  assert.ok([...box.min.toArray(),...box.max.toArray()].every(Number.isFinite),name);
+  if(levels)assert.deepEqual(group.children.map(c=>c.userData.level).filter(Number.isFinite).sort((a,b)=>a-b),levels);
+  if(group.userData.setNight)for(const t of [0,.45,1,0])group.userData.setNight(t);
+  console.log(name,n,box.min.toArray().map(n=>n.toFixed(2)),box.max.toArray().map(n=>n.toFixed(2)));
+};
+check('Shell',buildStructure(T),[-2,-1,0,1,2,3,4]);
+check('Facade',buildFacade(T),[0,1,2,3,4]);
+check('Furnished floors',buildInterior(T),[1,2,3]);
+check('Neighborhood',buildNeighborhood(T));
+for (const level of [1,2,3])assert.ok(Object.keys(interiorViews(level)).length>=4,`Room views level ${level}`);
